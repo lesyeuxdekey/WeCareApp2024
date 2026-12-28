@@ -76,7 +76,7 @@ public class UserServiceImpl implements UserService {
         ensureUsernameAvailable(username);
         user.setUsername(username);
         user.setPassword(passwordEncoder.encode(user.getPassword()));
-        userRepository.save(user);
+        Users savedUser = userRepository.save(user);
 
         // Assign the nanny role to the new user.
         Authorities authorities = new Authorities();
@@ -85,6 +85,7 @@ public class UserServiceImpl implements UserService {
         authoritiesRepository.save(authorities);
 
         nannyDetails.setUsername(username);
+        nannyDetails.setUser(savedUser);
         nannyRepository.save(nannyDetails);
 
         log.info("User {} registered successfully with 'ROLE_N'", username);
@@ -99,7 +100,7 @@ public class UserServiceImpl implements UserService {
         ensureUsernameAvailable(username);
         user.setUsername(username);
         user.setPassword(passwordEncoder.encode(user.getPassword()));
-        userRepository.save(user);
+        Users savedUser = userRepository.save(user);
 
         // Assign the family role to the new user.
         Authorities authorities = new Authorities();
@@ -108,6 +109,7 @@ public class UserServiceImpl implements UserService {
         authoritiesRepository.save(authorities);
 
         familyDetails.setUsername(username);
+        familyDetails.setUser(savedUser);
         familyRepository.save(familyDetails);
 
         log.info("User {} registered successfully with 'ROLE_F'", username);
