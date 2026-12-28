@@ -32,9 +32,7 @@ public class RegisterNController {
 
     @PostMapping
     public String registerNanny(Users user, Nanny nanny, Model model) {
-        log.info("Register user");
-        log.info("user:" + user.toString());
-        log.info("nanny:" + nanny.toString());
+        log.info("Processing nanny registration");
         try {
             // Registrar el usuario usando el servicio
             userService.registerUserN(user, nanny);
