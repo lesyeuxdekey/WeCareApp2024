@@ -16,19 +16,13 @@ import jakarta.servlet.http.HttpSession;
 
 @Controller
 public class LoginController {
-    Logger log = LoggerFactory.getLogger(LoginController.class);
-    // Logger
+    private static final Logger log = LoggerFactory.getLogger(LoginController.class);
 
-    // Injection of the service interface
     @Autowired
     private NannyService nannyService;
-    // Injection of the service interface
+
     @Autowired
     private FamilyService familyService;
-
-    // Business logic: services that the nanny will need or we will need from the
-    // nanny
-    /* Page of nanny list */
 
     @GetMapping("/")
     public String showIndex() {
@@ -37,37 +31,52 @@ public class LoginController {
 
     @GetMapping("/login")
     public String login() {
-        log.info("login");
-
+        log.info("Showing login page");
         return "login";
     }
 
     @GetMapping("/loggedinN")
     public String showHomePageN(Model model, HttpSession session) {
-        log.info("Staring the process to show the homepage of the actual user:");
-        Nanny user = (Nanny) session.getAttribute("user");
-        log.info("Nanny details:" + user.toString());
-        user = nannyService.findByNannyId(user.getId());
-        model.addAttribute("user", user);
+        Nanny sessionUser = (Nanny) session.getAttribute("user");
+        if (sessionUser == null || sessionUser.getId() == null) {
+            log.warn("Nanny session profile is missing");
+            return "redirect:/login";
+        }
+
+        Nanny nanny = nannyService.findByNannyId(sessionUser.getId());
+        if (nanny == null) {
+            log.warn("Nanny profile could not be found");
+            session.invalidate();
+            return "redirect:/login";
+        }
+
+        model.addAttribute("user", nanny);
         return "indexLoggedIn";
     }
 
     @GetMapping("/loggedinF")
     public String showHomePageF(Model model, HttpSession session) {
-        log.info("Staring the process to show the homepage of the actual user:");
-        Family user = (Family) session.getAttribute("user");
-        log.info("Family details:" + user.toString());
-        user = familyService.findByFamilyId(user.getId());
-        model.addAttribute("user", user);
+        Family sessionUser = (Family) session.getAttribute("user");
+        if (sessionUser == null || sessionUser.getId() == null) {
+            log.warn("Family session profile is missing");
+            return "redirect:/login";
+        }
+
+        Family family = familyService.findByFamilyId(sessionUser.getId());
+        if (family == null) {
+            log.warn("Family profile could not be found");
+            session.invalidate();
+            return "redirect:/login";
+        }
+
+        model.addAttribute("user", family);
         return "indexLoggedIn";
     }
 
     @GetMapping("/logout")
     public String logout(HttpSession session) {
-        log.info("Log out method starting");
-        session.removeAttribute("user");
+        log.info("Logging out user");
         session.invalidate();
-        log.info("Invalidate session");
-        return "index";
+        return "redirect:/";
     }
 }
