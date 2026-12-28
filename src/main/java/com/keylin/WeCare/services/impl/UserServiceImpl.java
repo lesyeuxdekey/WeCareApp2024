@@ -72,7 +72,7 @@ public class UserServiceImpl implements UserService {
     public void registerUserN(Users user, Nanny nannyDetails) throws Exception {
         log.info("Registering nanny account");
 
-        String username = withRolePrefix(user.getUsername(), "n");
+        String username = normalizeUsername(user.getUsername());
         ensureUsernameAvailable(username);
         user.setUsername(username);
         user.setPassword(passwordEncoder.encode(user.getPassword()));
@@ -95,7 +95,7 @@ public class UserServiceImpl implements UserService {
     public void registerUserF(Users user, Family familyDetails) throws Exception {
         log.info("Registering family account");
 
-        String username = withRolePrefix(user.getUsername(), "f");
+        String username = normalizeUsername(user.getUsername());
         ensureUsernameAvailable(username);
         user.setUsername(username);
         user.setPassword(passwordEncoder.encode(user.getPassword()));
@@ -113,14 +113,12 @@ public class UserServiceImpl implements UserService {
         log.info("User {} registered successfully with 'ROLE_F'", username);
     }
 
-    private String withRolePrefix(String username, String prefix) {
+    private String normalizeUsername(String username) {
         String normalizedUsername = username == null ? "" : username.trim();
         if (normalizedUsername.isEmpty()) {
             throw new IllegalArgumentException("Username cannot be empty.");
         }
-        return normalizedUsername.startsWith(prefix)
-                ? normalizedUsername
-                : prefix + normalizedUsername;
+        return normalizedUsername;
     }
 
     private void ensureUsernameAvailable(String username) {
