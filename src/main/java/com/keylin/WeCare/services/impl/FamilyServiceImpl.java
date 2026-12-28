@@ -19,7 +19,7 @@ import jakarta.persistence.EntityNotFoundException;
 public class FamilyServiceImpl implements FamilyService {
 
     // The loggers to give detailed info when running in console
-    Logger log = LoggerFactory.getLogger(UserServiceImpl.class);
+    private final Logger log = LoggerFactory.getLogger(FamilyServiceImpl.class);
 
     // Repositories needed
 
@@ -64,14 +64,14 @@ public class FamilyServiceImpl implements FamilyService {
 
     @Override
     public Family updateFamily(Long id, Family updatedFamily) {
-        log.info("Updating the family with ID: " + id);
+        log.info("Updating family profile with id: {}", id);
 
         Optional<Family> optionalFamily = familyRepository.findById(id);
 
         if (optionalFamily.isPresent()) {
             Family existingFamily = optionalFamily.get();
 
-            System.out.println("Family found: " + existingFamily.toString());
+            log.debug("Family profile found with id: {}", id);
 
             // Update
             existingFamily.setName(updatedFamily.getName());
@@ -88,7 +88,7 @@ public class FamilyServiceImpl implements FamilyService {
             // Save the family in the data base
             Family savedFamily = familyRepository.save(existingFamily);
 
-            log.info("Family updated: " + savedFamily.toString());
+            log.info("Family profile updated with id: {}", savedFamily.getId());
 
             return savedFamily;
         } else {
