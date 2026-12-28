@@ -47,8 +47,9 @@ public class FamilyServiceImpl implements FamilyService {
 
     @Override
     public Family findByFamilyId(long familyId) {
-        Family family = familyRepository.findById(familyId).get();
-        log.info("Finding a nanny by id");
+        Family family = familyRepository.findById(familyId)
+                .orElseThrow(() -> new EntityNotFoundException("Family profile not found with id: " + familyId));
+        log.info("Found family profile with id: {}", familyId);
         return family;
     }
 
