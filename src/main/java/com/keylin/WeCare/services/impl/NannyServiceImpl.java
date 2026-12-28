@@ -20,7 +20,7 @@ import jakarta.persistence.EntityNotFoundException;
 public class NannyServiceImpl implements NannyService {
 
 	// The loggers to give detailed info when running in console
-	Logger log = LoggerFactory.getLogger(NannyServiceImpl.class);
+	private final Logger log = LoggerFactory.getLogger(NannyServiceImpl.class);
 
 	@Autowired
 	private NannyRepository nannyRepository;
@@ -59,14 +59,14 @@ public class NannyServiceImpl implements NannyService {
 
 	@Override
 	public Nanny updateNanny(Long id, Nanny updateNanny) {
-		log.info("Updating the nanny with ID: " + id);
+		log.info("Updating nanny profile with id: {}", id);
 
 		Optional<Nanny> optionalNanny = nannyRepository.findById(id);
 
 		if (optionalNanny.isPresent()) {
 			Nanny existingNanny = optionalNanny.get();
 
-			log.info("Nanny found: " + existingNanny.toString());
+			log.debug("Nanny profile found with id: {}", id);
 
 			// Update
 			existingNanny.setName(updateNanny.getName());
@@ -83,12 +83,12 @@ public class NannyServiceImpl implements NannyService {
 			// Save the family in the data base
 			Nanny savedNanny = nannyRepository.save(existingNanny);
 
-			log.info("Nanny updated: " + savedNanny.toString());
+			log.info("Nanny profile updated with id: {}", savedNanny.getId());
 
 			return savedNanny;
 		} else {
 
-			throw new EntityNotFoundException("Not family found with id : " + id);
+			throw new EntityNotFoundException("Nanny profile not found with id: " + id);
 		}
 	}
 
