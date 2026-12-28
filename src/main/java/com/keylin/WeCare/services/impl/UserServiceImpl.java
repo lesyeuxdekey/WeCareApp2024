@@ -72,20 +72,21 @@ public class UserServiceImpl implements UserService {
     public void registerUserN(Users user, Nanny nannyDetails) throws Exception {
         log.info("Registering nanny account");
 
-        user.setUsername("n" + user.getUsername());
+        String username = withRolePrefix(user.getUsername(), "n");
+        user.setUsername(username);
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         userRepository.save(user);
 
         // Assign the nanny role to the new user.
         Authorities authorities = new Authorities();
-        authorities.setUsername(user.getUsername());
+        authorities.setUsername(username);
         authorities.setAuthority("ROLE_N");
         authoritiesRepository.save(authorities);
 
-        nannyDetails.setUsername("n" + nannyDetails.getUsername());
+        nannyDetails.setUsername(username);
         nannyRepository.save(nannyDetails);
 
-        log.info("User {} registered successfully with 'ROLE_N'", user.getUsername());
+        log.info("User {} registered successfully with 'ROLE_N'", username);
     }
 
     @Override
@@ -93,20 +94,31 @@ public class UserServiceImpl implements UserService {
     public void registerUserF(Users user, Family familyDetails) throws Exception {
         log.info("Registering family account");
 
-        user.setUsername("f" + user.getUsername());
+        String username = withRolePrefix(user.getUsername(), "f");
+        user.setUsername(username);
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         userRepository.save(user);
 
         // Assign the family role to the new user.
         Authorities authorities = new Authorities();
-        authorities.setUsername(user.getUsername());
+        authorities.setUsername(username);
         authorities.setAuthority("ROLE_F");
         authoritiesRepository.save(authorities);
 
-        familyDetails.setUsername("f" + familyDetails.getUsername());
+        familyDetails.setUsername(username);
         familyRepository.save(familyDetails);
 
-        log.info("User {} registered successfully with 'ROLE_F'", user.getUsername());
+        log.info("User {} registered successfully with 'ROLE_F'", username);
+    }
+
+    private String withRolePrefix(String username, String prefix) {
+        String normalizedUsername = username == null ? "" : username.trim();
+        if (normalizedUsername.isEmpty()) {
+            throw new IllegalArgumentException("Username cannot be empty.");
+        }
+        return normalizedUsername.startsWith(prefix)
+                ? normalizedUsername
+                : prefix + normalizedUsername;
     }
 
     // Edit
