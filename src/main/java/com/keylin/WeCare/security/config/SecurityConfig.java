@@ -38,12 +38,14 @@ public class SecurityConfig {
         http.authorizeHttpRequests(authz -> authz
                 .requestMatchers("/h2-ui/**").permitAll()
                 .requestMatchers("/register/**").permitAll()
-                .requestMatchers(HttpMethod.GET,
-                        "/login", "/loggedinN", "/loggedinF", "/logout", "/list", "/profile/", "/images/**", "/",
-                        "/css/**", "/img/**")
-                .permitAll()
+                .requestMatchers("/loggedinN").hasRole("N")
+                .requestMatchers("/loggedinF").hasRole("F")
                 .requestMatchers("/n/**").hasRole("N")
                 .requestMatchers("/f/**").hasRole("F")
+                .requestMatchers(HttpMethod.GET,
+                        "/login", "/logout", "/list", "/profile/", "/images/**", "/",
+                        "/css/**", "/img/**")
+                .permitAll()
                 .anyRequest().authenticated())
 
                 .formLogin((form) -> form.loginPage("/login")
