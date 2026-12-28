@@ -36,8 +36,9 @@ public class NannyServiceImpl implements NannyService {
 	// Service #1: find nanny by id
 	@Override
 	public Nanny findByNannyId(long nannyId) {
-		Nanny nanny = nannyRepository.findById(nannyId).get();
-		log.info("Finding all families and the map it to a dto");
+		Nanny nanny = nannyRepository.findById(nannyId)
+				.orElseThrow(() -> new EntityNotFoundException("Nanny profile not found with id: " + nannyId));
+		log.info("Found nanny profile with id: {}", nannyId);
 		return nanny;
 
 	}
