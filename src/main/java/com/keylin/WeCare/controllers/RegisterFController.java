@@ -17,7 +17,7 @@ import com.keylin.WeCare.services.UserService;
 @RequestMapping("/register/f")
 public class RegisterFController {
     // Loggers
-    Logger log = LoggerFactory.getLogger(RegisterNController.class);
+    Logger log = LoggerFactory.getLogger(RegisterFController.class);
 
     // 'Injections' needed
     @Autowired
@@ -32,9 +32,7 @@ public class RegisterFController {
 
     @PostMapping
     public String registerFamily(Users user, Family family, Model model) {
-        log.info("Register user");
-        log.info("user:" + user.toString());
-        log.info("family:" + family.toString());
+        log.info("Processing family registration");
         try {
             // Registrar el usuario usando el servicio
             userService.registerUserF(user, family);
