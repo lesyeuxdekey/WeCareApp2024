@@ -22,17 +22,14 @@ import org.springframework.security.web.authentication.AuthenticationSuccessHand
 public class SecurityConfig {
     Logger log = LoggerFactory.getLogger(SecurityConfig.class);
 
-    @Autowired
-    private AuthenticationSuccessHandler success;
-
     @Bean
     public UserDetailsManager userDetailsService(DataSource dataSource) {
         return new JdbcUserDetailsManager(dataSource);
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http)
-            throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http,
+            AuthenticationSuccessHandler success) throws Exception {
         log.info("securityFilterChain");
 
         http.authorizeHttpRequests(authz -> authz
