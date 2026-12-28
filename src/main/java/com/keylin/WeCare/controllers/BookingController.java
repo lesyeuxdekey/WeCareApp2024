@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
 import com.keylin.WeCare.entities.Booking;
@@ -61,7 +62,7 @@ public class BookingController {
     }
 
     // creating the booking from an n user
-    @GetMapping("/n/{idFamily}/requestbooking")
+    @PostMapping("/n/{idFamily}/requestbooking")
     public String createBookingFromN(HttpSession session, Long idNanny, @PathVariable("idFamily") Long idFamily,
             Booking booking, Model model) {
         log.info("Booking:" + booking.toString());
@@ -81,7 +82,7 @@ public class BookingController {
     }
 
     // creating the booking from an n user
-    @GetMapping("/f/{idNanny}/requestbooking")
+    @PostMapping("/f/{idNanny}/requestbooking")
     public String createBookingFromF(HttpSession session, Long idFamily, @PathVariable("idNanny") Long idNanny,
             Booking booking, Model model) {
         log.info("Booking:" + booking.toString());
