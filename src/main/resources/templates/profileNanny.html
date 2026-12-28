@@ -153,7 +153,7 @@
                 <!--Button to request a match/book-->
                 <form
                   th:action="@{/f/{idNanny}/requestbooking(idNanny=${nanny.id})}"
-                  method="get"
+                  method="post"
                 >
                   <input type="hidden" th:value="${nanny.id}" name="id" />
                   <button
