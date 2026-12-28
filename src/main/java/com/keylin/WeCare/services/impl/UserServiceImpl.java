@@ -73,7 +73,6 @@ public class UserServiceImpl implements UserService {
         log.info("Registering nanny account");
 
         validateRegistration(user, nannyDetails);
-        validateRegistration(user, familyDetails);
         String username = normalizeUsername(user.getUsername());
         ensureUsernameAvailable(username);
         user.setUsername(username);
@@ -98,6 +97,7 @@ public class UserServiceImpl implements UserService {
     public void registerUserF(Users user, Family familyDetails) throws Exception {
         log.info("Registering family account");
 
+        validateRegistration(user, familyDetails);
         String username = normalizeUsername(user.getUsername());
         ensureUsernameAvailable(username);
         user.setUsername(username);
@@ -147,26 +147,16 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void editUserF(Long id, Family family) throws Exception {
-        log.info("Edit user");
-        log.debug("Family details:", family);
-        try {
-            familyService.updateFamily(id, family);
-        } catch (Exception e) {
-            log.error("Error when trying to register the user", e);
-        }
+        log.info("Updating family profile with id: {}", id);
+        familyService.updateFamily(id, family);
     }
 
     // Edit
 
     @Override
     public void editUserN(Long id, Nanny nanny) throws Exception {
-        log.info("Edit user");
-        log.debug("nanny details:", nanny);
-        try {
-            nannyService.updateNanny(id, nanny);
-        } catch (Exception e) {
-            log.error("Error when trying to register the user", e);
-        }
+        log.info("Updating nanny profile with id: {}", id);
+        nannyService.updateNanny(id, nanny);
     }
 
     @Override
