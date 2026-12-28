@@ -68,57 +68,43 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public void registerUserN(Users user, Nanny nannyDetails) throws Exception {
-        log.info("Register user");
-        log.debug("user", user);
-        log.debug("Nanny details:", nannyDetails);
-        try {
-            user.setUsername("n" + user.getUsername());
-            user.setPassword(passwordEncoder().encode(user.getPassword()));
-            userRepository.save(user);
+        log.info("Registering nanny account");
 
-            // Asign role to the user, in this case, nanny role
-            Authorities authorities = new Authorities();
-            authorities.setUsername(user.getUsername());
-            authorities.setAuthority("ROLE_N");
+        user.setUsername("n" + user.getUsername());
+        user.setPassword(passwordEncoder().encode(user.getPassword()));
+        userRepository.save(user);
 
-            // Time to asign the role(authority) in the data base
-            authoritiesRepository.save(authorities);
-            log.debug("authorities:", authorities);
-            nannyDetails.setUsername("n" + nannyDetails.getUsername());
-            nannyRepository.save(nannyDetails);
+        // Assign the nanny role to the new user.
+        Authorities authorities = new Authorities();
+        authorities.setUsername(user.getUsername());
+        authorities.setAuthority("ROLE_N");
+        authoritiesRepository.save(authorities);
 
-            log.info("User {} registered successfully with 'ROLE_N'", user.getUsername());
-        } catch (Exception e) {
-            log.error("Error when trying to register the user.", e);
-        }
+        nannyDetails.setUsername("n" + nannyDetails.getUsername());
+        nannyRepository.save(nannyDetails);
+
+        log.info("User {} registered successfully with 'ROLE_N'", user.getUsername());
     }
 
     @Override
     @Transactional
     public void registerUserF(Users user, Family familyDetails) throws Exception {
-        log.info("Register user");
-        log.debug("user", user);
-        log.debug("Family details:", familyDetails);
-        try {
-            user.setUsername("f" + user.getUsername());
-            user.setPassword(passwordEncoder().encode(user.getPassword()));
-            userRepository.save(user);
+        log.info("Registering family account");
 
-            // Asign role to the user, in this case, family role
-            Authorities authorities = new Authorities();
-            authorities.setUsername(user.getUsername());
-            authorities.setAuthority("ROLE_F");
+        user.setUsername("f" + user.getUsername());
+        user.setPassword(passwordEncoder().encode(user.getPassword()));
+        userRepository.save(user);
 
-            // Time to asign the role(authority) in the data base
-            authoritiesRepository.save(authorities);
-            log.debug("authorities:", authorities);
-            familyDetails.setUsername("f" + familyDetails.getUsername());
-            familyRepository.save(familyDetails);
+        // Assign the family role to the new user.
+        Authorities authorities = new Authorities();
+        authorities.setUsername(user.getUsername());
+        authorities.setAuthority("ROLE_F");
+        authoritiesRepository.save(authorities);
 
-            log.info("User {} registered successfully with 'ROLE_F'", user.getUsername());
-        } catch (Exception e) {
-            log.error("Error when trying to register the user", e);
-        }
+        familyDetails.setUsername("f" + familyDetails.getUsername());
+        familyRepository.save(familyDetails);
+
+        log.info("User {} registered successfully with 'ROLE_F'", user.getUsername());
     }
 
     // Edit
