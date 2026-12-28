@@ -6,6 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
 
@@ -20,41 +21,62 @@ import jakarta.servlet.http.HttpSession;
 
 @Component
 public class LoginSuccessHandler implements AuthenticationSuccessHandler {
-    Logger log = LoggerFactory.getLogger(LoginSuccessHandler.class);
+    private static final Logger log = LoggerFactory.getLogger(LoginSuccessHandler.class);
 
     @Autowired
-    UserService userService;
+    private UserService userService;
 
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
             Authentication authentication) throws IOException, ServletException {
-        log.info("onAuthenticationSuccess");
+        log.info("Login successful");
 
-        HttpSession session = request.getSession();
-        Nanny nannyDetails = null;
-        Family familyDetails = null;
+        boolean isNanny = authentication.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .anyMatch("ROLE_N"::equals);
+
+        boolean isFamily = authentication.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .anyMatch("ROLE_F"::equals);
+
         try {
-            log.info("Name:" + authentication.getName());
+            HttpSession session = request.getSession();
 
-            String username = authentication.getName();
-            log.info("SubString:" + username.substring(0, 1));
-
-            if ("n".equals(username.substring(0, 1))) {
-                log.info("nanny username: " + username);
-                nannyDetails = userService.getNannyDetails(authentication.getName());
-                log.info("Nanny details" + nannyDetails.toString());
+            if (isNanny) {
+                Nanny nannyDetails = userService.getNannyDetails(authentication.getName());
+                if (nannyDetails == null) {
+                    log.error("No nanny profile found for authenticated account");
+                    response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
+                            "The account profile could not be loaded.");
+                    return;
+                }
                 session.setAttribute("user", nannyDetails);
                 response.sendRedirect("/loggedinN");
-            } else if ("f".equals(username.substring(0, 1))) {
-                familyDetails = userService.getFamilyDetails(authentication.getName());
-                log.info("Family details" + familyDetails.toString());
+                return;
+            }
+
+            if (isFamily) {
+                Family familyDetails = userService.getFamilyDetails(authentication.getName());
+                if (familyDetails == null) {
+                    log.error("No family profile found for authenticated account");
+                    response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
+                            "The account profile could not be loaded.");
+                    return;
+                }
                 session.setAttribute("user", familyDetails);
                 response.sendRedirect("/loggedinF");
-            } else {
-                response.sendRedirect("/logout");
+                return;
             }
+
+            log.error("Authenticated account has no supported application role");
+            response.sendError(HttpServletResponse.SC_FORBIDDEN,
+                    "The account does not have a supported role.");
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Unable to load the authenticated user's profile", e);
+            if (!response.isCommitted()) {
+                response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
+                        "Unable to load the account profile.");
+            }
         }
     }
 }
