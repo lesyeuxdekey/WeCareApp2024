@@ -16,6 +16,8 @@ import com.keylin.WeCare.repositories.FamilyRepository;
 import com.keylin.WeCare.repositories.NannyRepository;
 import com.keylin.WeCare.services.BookingService;
 
+import jakarta.persistence.EntityNotFoundException;
+
 @Service
 public class BookingServiceImpl implements BookingService {
 
@@ -42,46 +44,41 @@ public class BookingServiceImpl implements BookingService {
         return bookingRepository.findByFamilyId(familyId);
     }
 
-    // Method of creating a booking from an f user when clicked on "Request match"
-    // getting the nanny profile info and the user f info
-
+    // Create a booking requested by a family.
     @Override
     public Booking createBookingFromF(Booking booking, Long idNanny, Long idFamily) {
-        Nanny nanny = nannyRepository.findById(idNanny).get();
-        log.info("Getting the nanny datails :" + nanny.toString());
-        Family family = familyRepository.findById(idFamily).get();
-        log.info("Getting the familydatails :" + family.toString());
+        Nanny nanny = nannyRepository.findById(idNanny)
+                .orElseThrow(() -> new EntityNotFoundException("Nanny profile not found: " + idNanny));
+        Family family = familyRepository.findById(idFamily)
+                .orElseThrow(() -> new EntityNotFoundException("Family profile not found: " + idFamily));
 
-        log.info("Creating a new booking");
+        log.info("Creating booking for nanny {} and family {}", idNanny, idFamily);
         booking.setDate(LocalDate.now());
         booking.setPrice(family.getServiceFee());
         booking.setLocation(family.getCity());
         booking.setNanny(nanny);
         booking.setFamily(family);
+
         return bookingRepository.save(booking);
     }
 
-    // Method of creating a booking from an n user when clicked on "Request match"
-    // getting the family profile info and the user n info
-
+    // Create a booking requested by a nanny.
     @Override
     public Booking createBookingFromN(Booking booking, Long idNanny, Long idFamily) {
-        Nanny nanny = nannyRepository.findById(idNanny).get();
-        log.info("Getting the nanny datails :" + nanny.toString());
-        Family family = familyRepository.findById(idFamily).get();
-        log.info("Getting the familydatails :" + family.toString());
+        Nanny nanny = nannyRepository.findById(idNanny)
+                .orElseThrow(() -> new EntityNotFoundException("Nanny profile not found: " + idNanny));
+        Family family = familyRepository.findById(idFamily)
+                .orElseThrow(() -> new EntityNotFoundException("Family profile not found: " + idFamily));
 
-        log.info("Creating a new booking");
+        log.info("Creating booking for nanny {} and family {}", idNanny, idFamily);
         booking.setDate(LocalDate.now());
         booking.setPrice(nanny.getServiceFee());
         booking.setLocation(nanny.getCity());
         booking.setNanny(nanny);
         booking.setFamily(family);
 
-        // Save the booking
         Booking createdBooking = bookingRepository.save(booking);
-        log.debug("Booking created successfully" + createdBooking);
-        log.info("Booking created successfully");
+        log.info("Booking created successfully with id {}", createdBooking.getId());
 
         return createdBooking;
     }
