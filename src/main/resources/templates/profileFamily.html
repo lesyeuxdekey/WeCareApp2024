@@ -98,7 +98,7 @@
                           </div>
 
                         <!--Button to request a match/book-->
-                        <form th:action="@{/n/{idFamily}/requestbooking(idFamily=${family.id})}" method="get">
+                        <form th:action="@{/n/{idFamily}/requestbooking(idFamily=${family.id})}" method="post">
                           <input type="hidden" th:value="${family.id}" name="id" />
                           <button  th:text="#{request.btn}" class="edit-profile-btn" type="submit"></button>
                         </form>
