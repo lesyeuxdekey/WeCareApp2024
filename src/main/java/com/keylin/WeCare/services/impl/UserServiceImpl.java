@@ -73,6 +73,7 @@ public class UserServiceImpl implements UserService {
         log.info("Registering nanny account");
 
         String username = withRolePrefix(user.getUsername(), "n");
+        ensureUsernameAvailable(username);
         user.setUsername(username);
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         userRepository.save(user);
@@ -95,6 +96,7 @@ public class UserServiceImpl implements UserService {
         log.info("Registering family account");
 
         String username = withRolePrefix(user.getUsername(), "f");
+        ensureUsernameAvailable(username);
         user.setUsername(username);
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         userRepository.save(user);
@@ -119,6 +121,12 @@ public class UserServiceImpl implements UserService {
         return normalizedUsername.startsWith(prefix)
                 ? normalizedUsername
                 : prefix + normalizedUsername;
+    }
+
+    private void ensureUsernameAvailable(String username) {
+        if (userRepository.existsByUsername(username)) {
+            throw new IllegalArgumentException("Username is already taken.");
+        }
     }
 
     // Edit
