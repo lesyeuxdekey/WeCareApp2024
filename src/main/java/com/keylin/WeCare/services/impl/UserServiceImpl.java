@@ -3,7 +3,6 @@ package com.keylin.WeCare.services.impl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -47,6 +46,9 @@ public class UserServiceImpl implements UserService {
     @Autowired
     private AuthoritiesRepository authoritiesRepository;
 
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
     // Business logic, services
     @Override
     public Nanny getNannyDetails(String username) throws Exception {
@@ -71,7 +73,7 @@ public class UserServiceImpl implements UserService {
         log.info("Registering nanny account");
 
         user.setUsername("n" + user.getUsername());
-        user.setPassword(passwordEncoder().encode(user.getPassword()));
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
         userRepository.save(user);
 
         // Assign the nanny role to the new user.
@@ -92,7 +94,7 @@ public class UserServiceImpl implements UserService {
         log.info("Registering family account");
 
         user.setUsername("f" + user.getUsername());
-        user.setPassword(passwordEncoder().encode(user.getPassword()));
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
         userRepository.save(user);
 
         // Assign the family role to the new user.
@@ -135,6 +137,6 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
+        return passwordEncoder;
     }
 }
