@@ -72,6 +72,8 @@ public class UserServiceImpl implements UserService {
     public void registerUserN(Users user, Nanny nannyDetails) throws Exception {
         log.info("Registering nanny account");
 
+        validateRegistration(user, nannyDetails);
+        validateRegistration(user, familyDetails);
         String username = normalizeUsername(user.getUsername());
         ensureUsernameAvailable(username);
         user.setUsername(username);
@@ -113,6 +115,18 @@ public class UserServiceImpl implements UserService {
         familyRepository.save(familyDetails);
 
         log.info("User {} registered successfully with 'ROLE_F'", username);
+    }
+
+    private void validateRegistration(Users user, Object profile) {
+        if (user == null) {
+            throw new IllegalArgumentException("User information is required.");
+        }
+        if (profile == null) {
+            throw new IllegalArgumentException("Profile information is required.");
+        }
+        if (user.getPassword() == null || user.getPassword().isBlank()) {
+            throw new IllegalArgumentException("Password cannot be empty.");
+        }
     }
 
     private String normalizeUsername(String username) {
