@@ -10,8 +10,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 
 import com.keylin.WeCare.entities.Family;
 import com.keylin.WeCare.entities.Nanny;
-import com.keylin.WeCare.services.FamilyService;
-import com.keylin.WeCare.services.NannyService;
 import com.keylin.WeCare.services.UserService;
 
 import jakarta.servlet.http.HttpSession;
@@ -24,10 +22,6 @@ public class EditProfileController {
     // 'Injections' needed
     @Autowired
     private UserService userService;
-    @Autowired
-    private FamilyService familyService;
-    @Autowired
-    private NannyService nannyService;
 
     // Business logic
 
@@ -51,15 +45,17 @@ public class EditProfileController {
 
     @PostMapping("/f/edit")
     public String editFamily(HttpSession session, Family family, Model model) {
-        log.info("user:" + family.toString());
-        Family user = (Family) session.getAttribute("user");
-        user = familyService.findByFamilyId(user.getId());
+        Family currentFamily = (Family) session.getAttribute("user");
+        if (currentFamily == null || currentFamily.getId() == null) {
+            return "redirect:/login";
+        }
+
+        log.info("Processing family profile update for id: {}", currentFamily.getId());
         try {
-            // Edit user using the service
-            userService.editUserF(user.getId(), family);
+            userService.editUserF(currentFamily.getId(), family);
             model.addAttribute("message", "User successfully edited");
         } catch (Exception e) {
-            log.error("Error while trying to edit", e);
+            log.error("Error while trying to edit family profile", e);
             model.addAttribute("error", "Error while trying to edit your profile, please try again.");
             return "myProfile";
         }
@@ -70,15 +66,17 @@ public class EditProfileController {
 
     @PostMapping("/n/edit")
     public String editNanny(HttpSession session, Nanny nanny, Model model) {
-        log.info("user:" + nanny.toString());
-        Nanny user = (Nanny) session.getAttribute("user");
-        user = nannyService.findByNannyId(user.getId());
+        Nanny currentNanny = (Nanny) session.getAttribute("user");
+        if (currentNanny == null || currentNanny.getId() == null) {
+            return "redirect:/login";
+        }
+
+        log.info("Processing nanny profile update for id: {}", currentNanny.getId());
         try {
-            // Edit user using the service
-            userService.editUserN(user.getId(), nanny);
+            userService.editUserN(currentNanny.getId(), nanny);
             model.addAttribute("message", "User successfully edited");
         } catch (Exception e) {
-            log.error("Error while trying to edit", e);
+            log.error("Error while trying to edit nanny profile", e);
             model.addAttribute("error", "Error while trying to edit your profile, please try again.");
             return "myProfile";
         }
